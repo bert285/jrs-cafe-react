@@ -313,3 +313,5 @@ In `src/pages/customer/ReservePage.jsx`:
 ## 📞 Support
 
 Built for JR's Cafe, Calape, Bohol. For issues, open a GitHub issue or contact the developer.
+#   j r s - c a f e - r e a c t  
+ 
