@@ -24,7 +24,7 @@ export default function AdminOrderDetail() {
   useEffect(() => {
     ordersService.getById(id)
       .then(setOrder)
-      .catch(() => { toast.error('Order not found'); navigate('/admin/orders') })
+      .catch(() => { toast.error('Order not found'); navigate(-1) })
       .finally(() => setLoading(false))
   }, [id])
 
@@ -51,7 +51,7 @@ export default function AdminOrderDetail() {
   return (
     <div>
       {/* Back */}
-      <button onClick={() => navigate('/admin/orders')}
+      <button onClick={() => navigate(-1)}
         style={{ display: 'flex', alignItems: 'center', gap: '.4rem', background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', marginBottom: '1.5rem', fontSize: '.8rem', padding: 0 }}>
         <FiArrowLeft size={14} /> Back to Orders
       </button>

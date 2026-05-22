@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { FiRefreshCw, FiEye } from 'react-icons/fi'
 import { ordersService } from '../../services/orders'
+import { useAuth } from '../../context/AuthContext'
 import toast from 'react-hot-toast'
 
 const STATUS_OPTIONS = ['Received', 'Preparing', 'Ready for Pickup', 'Delivered', 'Completed', 'Cancelled']
@@ -16,6 +17,9 @@ const STATUS_BADGE = {
 const FILTERS = ['All', 'Active', 'Completed', 'Cancelled']
 
 export default function AdminOrdersPage() {
+  const { profile } = useAuth()
+  const isAdmin = profile?.role === 'admin'
+  const basePath = isAdmin ? '/admin' : '/staff'
   const [orders, setOrders]   = useState([])
   const [filter, setFilter]   = useState('All')
   const [search, setSearch]   = useState('')
@@ -69,7 +73,10 @@ export default function AdminOrdersPage() {
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.75rem', flexWrap: 'wrap', gap: '1rem' }}>
-        <h1 style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '2rem' }}>Orders</h1>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '.75rem', flexWrap: 'wrap' }}>
+          <h1 style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '2rem' }}>Orders</h1>
+          {isAdmin && <span style={{ fontSize: '.65rem', letterSpacing: '.1em', textTransform: 'uppercase', background: 'rgba(59,130,246,.1)', color: '#1d4ed8', padding: '.2rem .6rem', borderRadius: 12 }}>View Only — Staff manage status</span>}
+        </div>
         <button onClick={loadOrders} style={{ display: 'flex', alignItems: 'center', gap: '.4rem', padding: '.5rem 1rem', background: 'transparent', border: '1px solid rgba(160,105,42,.25)', cursor: 'pointer', fontSize: '.72rem', color: 'var(--text-muted)', letterSpacing: '.1em' }}>
           <FiRefreshCw size={13} /> Refresh
         </button>
@@ -128,14 +135,17 @@ export default function AdminOrdersPage() {
                     <td style={{ padding: '.7rem 1rem' }}>
                       <select
                         value={order.status}
-                        onChange={e => handleStatusChange(order.id, e.target.value)}
+                        onChange={e => !isAdmin && handleStatusChange(order.id, e.target.value)}
+                        disabled={isAdmin}
+                        title={isAdmin ? 'Only staff can update order status' : ''}
                         style={{
                           padding: '.25rem .5rem', fontSize: '.72rem',
                           border: '1px solid rgba(160,105,42,.2)',
                           background: 'transparent',
                           fontFamily: 'Jost, sans-serif',
-                          cursor: 'pointer',
+                          cursor: isAdmin ? 'not-allowed' : 'pointer',
                           color: 'var(--text-body)',
+                          opacity: isAdmin ? .7 : 1,
                         }}
                       >
                         {STATUS_OPTIONS.map(s => <option key={s} value={s}>{s}</option>)}
@@ -145,7 +155,7 @@ export default function AdminOrdersPage() {
                       {new Date(order.created_at).toLocaleDateString('en-PH')}
                     </td>
                     <td style={{ padding: '.7rem 1rem' }}>
-                      <Link to={`/admin/orders/${order.id}`}
+                      <Link to={`${basePath}/orders/${order.id}`}
                         style={{ display: 'inline-flex', alignItems: 'center', gap: '.3rem', color: 'var(--bronze)', textDecoration: 'none', fontSize: '.72rem' }}>
                         <FiEye size={13} /> View
                       </Link>

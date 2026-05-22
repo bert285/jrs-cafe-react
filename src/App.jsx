@@ -20,6 +20,8 @@ import TrackPage       from './pages/customer/TrackPage'
 import ReservePage     from './pages/customer/ReservePage'
 import ReviewPage      from './pages/customer/ReviewPage'
 import LoginPage       from './pages/customer/LoginPage'
+import AccountPage       from './pages/customer/AccountPage'
+import AdminSalesReport  from './pages/admin/AdminSalesReport'
 
 // Admin Pages
 import AdminLoginPage      from './pages/admin/AdminLoginPage'
@@ -41,13 +43,14 @@ export default function App() {
           {/* ── PUBLIC CUSTOMER ROUTES ── */}
           <Route element={<CustomerLayout />}>
             <Route path="/"              element={<HomePage />} />
-            <Route path="/menu"          element={<MenuPage />} />
+            <Route path="/menu"          element={<ProtectedRoute><MenuPage /></ProtectedRoute>} />
             <Route path="/order"         element={<OrderPage />} />
             <Route path="/order/success" element={<OrderSuccessPage />} />
             <Route path="/track"         element={<TrackPage />} />
             <Route path="/reserve"       element={<ReservePage />} />
             <Route path="/review"        element={<ReviewPage />} />
             <Route path="/login"         element={<LoginPage />} />
+            <Route path="/account"      element={<AccountPage />} />
           </Route>
 
           {/* ── ADMIN LOGIN (standalone, no layout) ── */}
@@ -63,6 +66,7 @@ export default function App() {
             <Route path="reservations"     element={<AdminReservations />} />
             <Route path="reviews"          element={<AdminReviews />} />
             <Route path="staff"            element={<AdminRoute><AdminStaff /></AdminRoute>} />
+            <Route path="sales-reports"      element={<AdminRoute><AdminSalesReport /></AdminRoute>} />
           </Route>
 
           {/* ── STAFF ROUTES ── */}
@@ -70,6 +74,8 @@ export default function App() {
             <Route index               element={<Navigate to="/staff/dashboard" replace />} />
             <Route path="dashboard"    element={<StaffDashboard />} />
             <Route path="orders"       element={<AdminOrdersPage />} />
+            <Route path="orders/:id"   element={<AdminOrderDetail />} />
+            <Route path="reservations" element={<AdminReservations />} />
             <Route path="sales-report" element={<StaffSalesReport />} />
           </Route>
 

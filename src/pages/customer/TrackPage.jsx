@@ -13,7 +13,18 @@ const STATUS_INFO = {
   Cancelled:        { icon: '❌', label: 'Cancelled',         desc: 'This order has been cancelled.' },
 }
 
+function useIsMobile() {
+  const [m, setM] = useState(window.innerWidth <= 768)
+  useEffect(() => {
+    const fn = () => setM(window.innerWidth <= 768)
+    window.addEventListener('resize', fn)
+    return () => window.removeEventListener('resize', fn)
+  }, [])
+  return m
+}
+
 export default function TrackPage() {
+  const isMobile = useIsMobile()
   const [params, setParams] = useSearchParams()
   const [inputId, setInputId] = useState(params.get('order_id') || '')
   const [order, setOrder]   = useState(null)
@@ -52,7 +63,7 @@ export default function TrackPage() {
       {/* Header */}
       <section style={{
         background: 'linear-gradient(160deg, var(--ink), var(--umber))',
-        padding: '5rem 1.5rem 3rem',
+        padding: isMobile ? '3.5rem 1rem 2rem' : '5rem 1.5rem 3rem',
         textAlign: 'center',
       }}>
         <p style={{ fontSize: '.65rem', letterSpacing: '.3em', color: 'var(--bronze)', textTransform: 'uppercase', marginBottom: '.75rem' }}>Order Tracking</p>
@@ -61,7 +72,7 @@ export default function TrackPage() {
         </h1>
       </section>
 
-      <div style={{ maxWidth: 640, margin: '0 auto', padding: '2.5rem 1.5rem' }}>
+      <div style={{ maxWidth: 640, margin: '0 auto', padding: isMobile ? '1.5rem .9rem' : '2.5rem 1.5rem' }}>
         {/* Search form */}
         <form onSubmit={handleSubmit} style={{ display: 'flex', gap: '.75rem', marginBottom: '2rem' }}>
           <input

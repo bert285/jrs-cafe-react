@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
-import { useSearchParams, Link } from 'react-router-dom'
+import { useSearchParams, Link, useNavigate } from 'react-router-dom'
 import { FiCheckCircle, FiCopy } from 'react-icons/fi'
 import { ordersService } from '../../services/orders'
+import { useAuth } from '../../context/AuthContext'
 import toast from 'react-hot-toast'
 
 export default function OrderSuccessPage() {
+  const navigate = useNavigate()
   const [params] = useSearchParams()
   const orderNumber = params.get('order_id')
   const [order, setOrder] = useState(null)
@@ -26,48 +28,29 @@ export default function OrderSuccessPage() {
   return (
     <div className="page-enter" style={{ minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '3rem 1.5rem' }}>
       <div style={{ maxWidth: 500, width: '100%', textAlign: 'center' }}>
-        {/* Success Icon */}
-        <div style={{
-          width: 80, height: 80,
-          borderRadius: '50%',
-          background: 'rgba(201,168,76,.15)',
-          border: '2px solid var(--gold)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          margin: '0 auto 1.5rem',
-        }}>
+
+        <div style={{ width: 80, height: 80, borderRadius: '50%', background: 'rgba(201,168,76,.15)', border: '2px solid var(--gold)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem' }}>
           <FiCheckCircle size={36} style={{ color: 'var(--gold)' }} />
         </div>
 
-        <h1 style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '2.5rem', fontWeight: 400, marginBottom: '.75rem' }}>
-          Order Placed!
-        </h1>
+        <h1 style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '2.5rem', fontWeight: 400, marginBottom: '.75rem' }}>Order Placed!</h1>
         <p style={{ color: 'var(--text-muted)', marginBottom: '2rem', lineHeight: 1.7 }}>
           Thank you for your order. We've received it and will start preparing it shortly.
         </p>
 
-        {/* Order Number */}
         {orderNumber && (
           <div className="card-warm" style={{ padding: '1.5rem', marginBottom: '2rem' }}>
-            <p style={{ fontSize: '.68rem', letterSpacing: '.2em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '.5rem' }}>
-              Your Order ID
-            </p>
+            <p style={{ fontSize: '.68rem', letterSpacing: '.2em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '.5rem' }}>Your Order ID</p>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '.75rem' }}>
-              <span style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '1.6rem', fontWeight: 600, color: 'var(--bronze)', letterSpacing: '.05em' }}>
-                {orderNumber}
-              </span>
-              <button onClick={copyOrderId}
-                style={{ background: 'none', border: 'none', color: 'var(--text-faint)', cursor: 'pointer', padding: 4 }}
-                title="Copy Order ID">
+              <span style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '1.6rem', fontWeight: 600, color: 'var(--bronze)', letterSpacing: '.05em' }}>{orderNumber}</span>
+              <button onClick={copyOrderId} style={{ background: 'none', border: 'none', color: 'var(--text-faint)', cursor: 'pointer', padding: 4 }} title="Copy Order ID">
                 <FiCopy size={16} />
               </button>
             </div>
-            <p style={{ fontSize: '.74rem', color: 'var(--text-faint)', marginTop: '.5rem' }}>
-              Save this to track your order
-            </p>
+            <p style={{ fontSize: '.74rem', color: 'var(--text-faint)', marginTop: '.5rem' }}>Save this to track your order</p>
           </div>
         )}
 
-        {/* Order summary */}
         {loading ? (
           <div style={{ display: 'flex', justifyContent: 'center', padding: '1rem' }}><div className="spinner" /></div>
         ) : order ? (

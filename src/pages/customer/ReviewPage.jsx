@@ -1,14 +1,25 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext'
 import { FiStar } from 'react-icons/fi'
 import { reviewsService } from '../../services/api'
 import toast from 'react-hot-toast'
 
 export default function ReviewPage() {
+  const location = useLocation()
+  const { profile } = useAuth()
+  const prefill = location.state || {}
+
   const [rating, setRating] = useState(5)
   const [hover,  setHover]  = useState(0)
   const [submitted, setSubmitted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [form, setForm] = useState({ guest_name: '', comment: '' })
+
+  useEffect(() => {
+    const name = prefill.guest_name || profile?.full_name || ''
+    if (name) setForm(p => ({ ...p, guest_name: name }))
+  }, [prefill.guest_name, profile?.full_name])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -26,7 +37,7 @@ export default function ReviewPage() {
       })
       setSubmitted(true)
     } catch (err) {
-      toast.error('Failed to submit review. Please try again.')
+      console.error('Review error:', err); toast.error(err?.message || 'Failed to submit review. Please try again.')
     } finally {
       setSubmitting(false)
     }

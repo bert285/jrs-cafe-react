@@ -6,7 +6,18 @@ import { reviewsService, settingsService } from '../../services/api'
 import { useCart } from '../../context/CartContext'
 import toast from 'react-hot-toast'
 
+function useIsMobile() {
+  const [m, setM] = useState(window.innerWidth <= 768)
+  useEffect(() => {
+    const fn = () => setM(window.innerWidth <= 768)
+    window.addEventListener('resize', fn)
+    return () => window.removeEventListener('resize', fn)
+  }, [])
+  return m
+}
+
 export default function HomePage() {
+  const isMobile = useIsMobile()
   const [featured, setFeatured]     = useState([])
   const [reviews,  setReviews]      = useState([])
   const [cafeOpen, setCafeOpen]     = useState(true)
@@ -49,7 +60,7 @@ export default function HomePage() {
         minHeight: '92vh',
         background: 'linear-gradient(160deg, var(--ink) 0%, var(--deep) 50%, #2a1508 100%)',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
-        padding: '6rem 1.5rem 4rem',
+        padding: isMobile ? '4rem 1rem 3rem' : '6rem 1.5rem 4rem',
         position: 'relative', overflow: 'hidden',
       }}>
         {/* Decorative ring */}

@@ -10,9 +10,21 @@ import { ordersService } from '../services/orders'
 import { reservationsService } from '../services/reservations'
 import { reviewsService } from '../services/api'
 
+
+function useIsMobile() {
+  const [m, setM] = useState(window.innerWidth <= 1024)
+  useEffect(() => {
+    const fn = () => setM(window.innerWidth <= 1024)
+    window.addEventListener('resize', fn)
+    return () => window.removeEventListener('resize', fn)
+  }, [])
+  return m
+}
+
 export default function AdminLayout({ isStaff = false }) {
   const { profile, signOut } = useAuth()
   const navigate = useNavigate()
+  const isMobile = useIsMobile()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [notifs, setNotifs] = useState({ orders: 0, reviews: 0, reservations: 0 })
 
@@ -41,12 +53,14 @@ export default function AdminLayout({ isStaff = false }) {
     { to: `${base}/reservations`, icon: FiCalendar,   label: 'Reservations', notif: notifs.reservations },
     { to: `${base}/reviews`,      icon: FiStar,       label: 'Reviews',      notif: notifs.reviews },
     ...(isAdmin ? [{ to: '/admin/staff', icon: FiUsers, label: 'Staff', notif: 0 }] : []),
+    ...(isAdmin ? [{ to: '/admin/sales-reports', icon: FiFileText, label: 'Sales Reports', notif: 0 }] : []),
   ]
 
   const staffLinks = [
-    { to: '/staff/dashboard',    icon: FiGrid,      label: 'Dashboard',     notif: 0 },
-    { to: '/staff/orders',       icon: FiShoppingBag, label: 'Orders',      notif: notifs.orders },
-    { to: '/staff/sales-report', icon: FiFileText,  label: 'Sales Report',  notif: 0 },
+    { to: '/staff/dashboard',    icon: FiGrid,        label: 'Dashboard',    notif: 0 },
+    { to: '/staff/orders',       icon: FiShoppingBag, label: 'Orders',       notif: notifs.orders },
+    { to: '/staff/reservations', icon: FiCalendar,    label: 'Reservations', notif: notifs.reservations },
+    { to: '/staff/sales-report', icon: FiFileText,    label: 'Sales Report', notif: 0 },
   ]
 
   const links = (isAdmin) ? adminLinks : staffLinks
@@ -67,7 +81,7 @@ export default function AdminLayout({ isStaff = false }) {
       position: 'fixed',
       top: 0, left: 0,
       zIndex: 100,
-      transform: sidebarOpen || window.innerWidth >= 1024 ? 'translateX(0)' : 'translateX(-100%)',
+      transform: !isMobile || sidebarOpen ? 'translateX(0)' : 'translateX(-100%)',
       transition: 'transform .3s ease',
     }}>
       {/* Logo */}
@@ -82,7 +96,7 @@ export default function AdminLayout({ isStaff = false }) {
             {isAdmin ? 'Admin Panel' : 'Staff Panel'}
           </p>
         </div>
-        <button onClick={() => setSidebarOpen(false)} style={{ background: 'none', border: 'none', color: 'var(--text-faint)', cursor: 'pointer' }} className="lg:hidden">
+        <button onClick={() => setSidebarOpen(false)} style={{ background: 'none', border: 'none', color: 'var(--text-faint)', cursor: 'pointer' }} style={{ display: isMobile ? "flex" : "none" }}>
           <FiX size={18} />
         </button>
       </div>
@@ -156,12 +170,12 @@ export default function AdminLayout({ isStaff = false }) {
   return (
     <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--parchment)' }}>
       {/* Desktop sidebar — always visible */}
-      <div className="hidden lg:block" style={{ width: 240, flexShrink: 0 }}>
+      <div style={{ width: 240, flexShrink: 0, display: isMobile ? "none" : "block" }}>
         <Sidebar />
       </div>
 
       {/* Mobile sidebar + overlay */}
-      <div className="lg:hidden">
+      <div style={{ display: isMobile ? "block" : "none" }}>
         {sidebarOpen && (
           <div
             onClick={() => setSidebarOpen(false)}
@@ -185,8 +199,7 @@ export default function AdminLayout({ isStaff = false }) {
         }}>
           <button
             onClick={() => setSidebarOpen(true)}
-            style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 4 }}
-            className="lg:hidden"
+            style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 4, display: isMobile ? 'flex' : 'none' }}
           >
             <FiMenu size={20} />
           </button>

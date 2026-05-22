@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { FiTrash2, FiMinus, FiPlus, FiShoppingBag } from 'react-icons/fi'
 import { useCart } from '../../context/CartContext'
+import { useAuth } from '../../context/AuthContext'
 import { ordersService } from '../../services/orders'
 import { settingsService } from '../../services/api'
 import toast from 'react-hot-toast'
@@ -9,8 +10,20 @@ import toast from 'react-hot-toast'
 const DELIVERY_FEE = 50
 const ORDER_STATUSES = ['Received', 'Preparing', 'Ready for Pickup', 'Delivered', 'Completed']
 
+function useIsMobile() {
+  const [m, setM] = useState(window.innerWidth <= 768)
+  useEffect(() => {
+    const fn = () => setM(window.innerWidth <= 768)
+    window.addEventListener('resize', fn)
+    return () => window.removeEventListener('resize', fn)
+  }, [])
+  return m
+}
+
 export default function OrderPage() {
+  const isMobile = useIsMobile()
   const { items, total, updateQty, removeItem, clearCart } = useCart()
+  const { user } = useAuth()
   const [cafeOpen, setCafeOpen] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const navigate = useNavigate()
@@ -64,6 +77,7 @@ export default function OrderPage() {
         delivery_fee:    deliveryFee,
         total_amount:    grandTotal,
         status:          'Received',
+        user_id:         user?.id ?? null,
         is_read:         false,
       }
 
@@ -83,7 +97,7 @@ export default function OrderPage() {
       {/* Header */}
       <section style={{
         background: 'linear-gradient(160deg, var(--ink), var(--umber))',
-        padding: '5rem 1.5rem 3rem',
+        padding: isMobile ? '3.5rem 1rem 2rem' : '5rem 1.5rem 3rem',
         textAlign: 'center',
       }}>
         <p style={{ fontSize: '.65rem', letterSpacing: '.3em', color: 'var(--bronze)', textTransform: 'uppercase', marginBottom: '.75rem' }}>Online Ordering</p>
@@ -98,8 +112,8 @@ export default function OrderPage() {
         </div>
       )}
 
-      <div style={{ maxWidth: 1100, margin: '0 auto', padding: '2.5rem 1.5rem', display: 'grid', gridTemplateColumns: '1fr', gap: '2rem' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '2rem' }}>
+      <div style={{ maxWidth: 1100, margin: '0 auto', padding: isMobile ? '1.25rem .9rem' : '2.5rem 1.5rem', display: 'grid', gridTemplateColumns: '1fr', gap: '2rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fit, minmax(320px, 1fr))', gap: isMobile ? '1.25rem' : '2rem' }}>
 
           {/* ── CART ── */}
           <div>

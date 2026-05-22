@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { FiTrash2 } from 'react-icons/fi'
 import { reservationsService } from '../../services/reservations'
+import { useAuth } from '../../context/AuthContext'
 import toast from 'react-hot-toast'
 
 const STATUS_OPTIONS = ['Pending', 'Confirmed', 'Cancelled', 'Completed']
@@ -13,6 +14,8 @@ const STATUS_BADGE = {
 const FILTERS = ['All', 'Pending', 'Confirmed', 'Cancelled', 'Completed']
 
 export default function AdminReservations() {
+  const { profile } = useAuth()
+  const isAdmin = profile?.role === 'admin'
   const [reservations, setReservations] = useState([])
   const [filter, setFilter] = useState('All')
   const [search, setSearch] = useState('')
@@ -61,7 +64,10 @@ export default function AdminReservations() {
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.75rem', flexWrap: 'wrap', gap: '1rem' }}>
-        <h1 style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '2rem' }}>Reservations</h1>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '.75rem', flexWrap: 'wrap' }}>
+          <h1 style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '2rem' }}>Reservations</h1>
+          {isAdmin && <span style={{ fontSize: '.65rem', letterSpacing: '.1em', textTransform: 'uppercase', background: 'rgba(59,130,246,.1)', color: '#1d4ed8', padding: '.2rem .6rem', borderRadius: 12 }}>View Only — Staff manage status</span>}
+        </div>
         <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by name or contact…"
           className="input-warm" style={{ width: 240, padding: '.4rem .75rem', fontSize: '.78rem' }} />
       </div>
@@ -107,8 +113,10 @@ export default function AdminReservations() {
                     <td style={{ padding: '.7rem 1rem', textAlign: 'center' }}>{r.guests}</td>
                     <td style={{ padding: '.7rem 1rem', color: 'var(--text-muted)' }}>{r.table_pref || 'Any'}</td>
                     <td style={{ padding: '.7rem 1rem' }}>
-                      <select value={r.status} onChange={e => handleStatus(r.id, e.target.value)}
-                        style={{ padding: '.25rem .5rem', fontSize: '.72rem', border: '1px solid rgba(160,105,42,.2)', background: 'transparent', fontFamily: 'Jost, sans-serif', cursor: 'pointer' }}>
+                      <select value={r.status} onChange={e => !isAdmin && handleStatus(r.id, e.target.value)}
+                        disabled={isAdmin}
+                        title={isAdmin ? 'Only staff can update reservation status' : ''}
+                        style={{ padding: '.25rem .5rem', fontSize: '.72rem', border: '1px solid rgba(160,105,42,.2)', background: 'transparent', fontFamily: 'Jost, sans-serif', cursor: isAdmin ? 'not-allowed' : 'pointer', opacity: isAdmin ? .7 : 1 }}>
                         {STATUS_OPTIONS.map(s => <option key={s} value={s}>{s}</option>)}
                       </select>
                     </td>

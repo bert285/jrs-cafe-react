@@ -1,7 +1,6 @@
 import { createContext, useContext, useReducer, useEffect } from 'react'
 
 const CartContext = createContext(null)
-
 const STORAGE_KEY = 'jrs_cart'
 
 function cartReducer(state, action) {
@@ -26,8 +25,6 @@ function cartReducer(state, action) {
     }
     case 'CLEAR':
       return []
-    case 'HYDRATE':
-      return action.items
     default:
       return state
   }
@@ -41,18 +38,17 @@ export function CartProvider({ children }) {
     } catch { return [] }
   })
 
-  // Persist cart to localStorage
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items))
   }, [items])
 
-  const addItem    = (product)    => dispatch({ type: 'ADD', product })
-  const removeItem = (id)         => dispatch({ type: 'REMOVE', id })
-  const updateQty  = (id, qty)    => dispatch({ type: 'UPDATE', id, qty })
-  const clearCart  = ()           => dispatch({ type: 'CLEAR' })
+  const addItem    = (product) => dispatch({ type: 'ADD', product })
+  const removeItem = (id)      => dispatch({ type: 'REMOVE', id })
+  const updateQty  = (id, qty) => dispatch({ type: 'UPDATE', id, qty })
+  const clearCart  = ()        => dispatch({ type: 'CLEAR' })
 
-  const total    = items.reduce((sum, i) => sum + i.price * i.quantity, 0)
-  const count    = items.reduce((sum, i) => sum + i.quantity, 0)
+  const total = items.reduce((sum, i) => sum + i.price * i.quantity, 0)
+  const count = items.reduce((sum, i) => sum + i.quantity, 0)
 
   return (
     <CartContext.Provider value={{ items, total, count, addItem, removeItem, updateQty, clearCart }}>

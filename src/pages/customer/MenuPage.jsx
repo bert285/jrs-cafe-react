@@ -3,11 +3,45 @@ import { FiSearch } from 'react-icons/fi'
 import { productsService } from '../../services/products'
 import { settingsService } from '../../services/api'
 import { useCart } from '../../context/CartContext'
+import { useAuth } from '../../context/AuthContext'
+import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 
-const CATEGORIES = ['All', 'Coffee', 'Iced Coffee', 'Pastry', 'Snacks', 'Others']
+const CATEGORIES = ['All', 'Hot Coffees', 'Iced Coffees', 'Specialty Coffees', 'Pastries']
+
+// Seed products — shown when the database returns no results
+const SEED_PRODUCTS = [
+  { id: 's1',  name: 'Americano',            description: 'Classic espresso with hot water',                price: 85,  category: 'Hot Coffees',       stock: 50, featured: true  },
+  { id: 's2',  name: 'Café Latte',           description: 'Smooth espresso with steamed milk',              price: 95,  category: 'Hot Coffees',       stock: 45, featured: true  },
+  { id: 's3',  name: 'Cappuccino',           description: 'Rich espresso with frothed milk foam',           price: 95,  category: 'Hot Coffees',       stock: 40, featured: false },
+  { id: 's4',  name: 'Espresso',             description: 'Pure, concentrated espresso shot',               price: 75,  category: 'Hot Coffees',       stock: 35, featured: false },
+  { id: 's5',  name: 'Iced Coffee',          description: 'Cold brewed coffee over ice',                   price: 90,  category: 'Iced Coffees',     stock: 50, featured: false },
+  { id: 's6',  name: 'Iced Vanilla Latte',   description: 'Vanilla-flavored iced latte',                   price: 100, category: 'Iced Coffees',     stock: 45, featured: true  },
+  { id: 's7',  name: 'Iced Caramel Macchiato','description': 'Caramel drizzle over iced espresso & milk',  price: 115, category: 'Iced Coffees',     stock: 40, featured: true  },
+  { id: 's8',  name: 'Hazelnut Iced Coffee', description: 'Hazelnut-infused cold coffee',                  price: 105, category: 'Iced Coffees',     stock: 30, featured: false },
+  { id: 's9',  name: 'Dark Mocha',           description: 'Rich dark chocolate espresso blend',             price: 110, category: 'Specialty Coffees', stock: 35, featured: true  },
+  { id: 's10', name: 'Boholano Brew',        description: 'Our signature local coffee blend',               price: 120, category: 'Specialty Coffees', stock: 25, featured: true  },
+  { id: 's11', name: 'Spanish Latte',        description: 'Creamy condensed milk espresso',                 price: 115, category: 'Specialty Coffees', stock: 30, featured: false },
+  { id: 's12', name: 'Matcha Fusion',        description: 'Matcha green tea with espresso',                 price: 125, category: 'Specialty Coffees', stock: 20, featured: false },
+  { id: 's13', name: 'Blueberry Muffin',     description: 'Freshly baked with real blueberries',            price: 65,  category: 'Pastries',          stock: 20, featured: false },
+  { id: 's14', name: 'Choco Croissant',      description: 'Flaky croissant with chocolate filling',         price: 75,  category: 'Pastries',          stock: 15, featured: false },
+  { id: 's15', name: 'Cinnamon Roll',        description: 'Warm cinnamon roll with cream cheese glaze',     price: 80,  category: 'Pastries',          stock: 15, featured: false },
+  { id: 's16', name: 'Classic Donut',        description: 'Glazed ring donut, fresh daily',                 price: 55,  category: 'Pastries',          stock: 25, featured: false },
+]
+
+function useIsMobile() {
+  const [m, setM] = useState(window.innerWidth <= 768)
+  useEffect(() => {
+    const fn = () => setM(window.innerWidth <= 768)
+    window.addEventListener('resize', fn)
+    return () => window.removeEventListener('resize', fn)
+  }, [])
+  return m
+}
 
 export default function MenuPage() {
+  const isMobile = useIsMobile()
+  const { user } = useAuth()
   const [products,  setProducts]  = useState([])
   const [category,  setCategory]  = useState('All')
   const [search,    setSearch]    = useState('')
@@ -20,8 +54,12 @@ export default function MenuPage() {
       productsService.getAll(),
       settingsService.getCafeStatus().catch(() => true),
     ]).then(([p, open]) => {
-      setProducts(p)
+      // If DB has products use them; otherwise fall back to seed data
+      setProducts(p && p.length > 0 ? p : SEED_PRODUCTS)
       setCafeOpen(open)
+    }).catch(() => {
+      // Network/auth error — still show seed products
+      setProducts(SEED_PRODUCTS)
     }).finally(() => setLoading(false))
   }, [])
 
@@ -45,7 +83,7 @@ export default function MenuPage() {
       {/* Header */}
       <section style={{
         background: 'linear-gradient(160deg, var(--ink) 0%, var(--umber) 100%)',
-        padding: '5rem 1.5rem 3.5rem',
+        padding: isMobile ? '4rem 1rem 2.5rem' : '5rem 1.5rem 3.5rem',
         textAlign: 'center',
       }}>
         <p style={{ fontSize: '.65rem', letterSpacing: '.3em', color: 'var(--bronze)', textTransform: 'uppercase', marginBottom: '.75rem' }}>
@@ -56,9 +94,9 @@ export default function MenuPage() {
         </h1>
       </section>
 
-      <div style={{ maxWidth: 1200, margin: '0 auto', padding: '2.5rem 1.5rem' }}>
+      <div style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '1.5rem 1rem' : '2.5rem 1.5rem' }}>
         {/* Search + Filters */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginBottom: '2rem', alignItems: 'center' }}>
+        <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', flexWrap: 'wrap', gap: '.75rem', marginBottom: '2rem', alignItems: isMobile ? 'stretch' : 'center' }}>
           {/* Search */}
           <div style={{ position: 'relative', flex: '1 1 240px' }}>
             <FiSearch size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-faint)' }} />

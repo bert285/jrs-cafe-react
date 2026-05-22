@@ -3,13 +3,11 @@ import { supabase } from './supabase'
 /* ── REVIEWS ── */
 export const reviewsService = {
   create: async (data) => {
-    const { data: rev, error } = await supabase
+    const { error } = await supabase
       .from('reviews')
       .insert([data])
-      .select()
-      .single()
     if (error) throw error
-    return rev
+    return true
   },
 
   getAll: async () => {
@@ -74,34 +72,51 @@ export const staffService = {
   },
 
   create: async (staffData) => {
-    // Create auth user first
-    const { data: authData, error: authErr } = await supabase.auth.admin.createUser({
+    // Save current admin session so we can restore it after signing up the new staff
+    const { data: { session: adminSession } } = await supabase.auth.getSession()
+
+    // Use regular signUp — works with anon key unlike admin.createUser
+    const { data: authData, error: authErr } = await supabase.auth.signUp({
       email: staffData.email,
-      password: staffData.password,
-      email_confirm: true,
+      password: staffData.password.padEnd(6, '_'),  // Supabase requires min 6 chars
+      options: {
+        data: { full_name: staffData.name, role: 'staff' },
+      },
     })
     if (authErr) throw authErr
+    if (!authData?.user) throw new Error('Failed to create staff account.')
+
+    const staffUserId = authData.user.id
+
+    // Restore admin session so admin stays logged in
+    if (adminSession) {
+      await supabase.auth.setSession({
+        access_token:  adminSession.access_token,
+        refresh_token: adminSession.refresh_token,
+      })
+    }
 
     // Insert into staff table
     const { data, error } = await supabase
       .from('staff')
       .insert([{
-        id: authData.user.id,
-        name: staffData.name,
-        username: staffData.username,
-        email: staffData.email,
-        contact: staffData.contact,
+        id:       staffUserId,
+        name:     staffData.name,
+        username: staffData.username || null,
+        email:    staffData.email,
+        contact:  staffData.contact || null,
       }])
       .select()
       .single()
     if (error) throw error
 
-    // Set role in profiles
+    // Set role to staff in profiles table (include username for login lookup)
     await supabase.from('profiles').upsert({
-      id: authData.user.id,
-      role: 'staff',
+      id:        staffUserId,
+      role:      'staff',
       full_name: staffData.name,
-      email: staffData.email,
+      email:     staffData.email,
+      username:  staffData.username || null,
     })
 
     return data
@@ -151,7 +166,7 @@ export const settingsService = {
       .select('value')
       .eq('key', 'cafe_open')
       .single()
-    if (error) return true  // Default open
+    if (error) return true
     return data?.value === 'true' || data?.value === true
   },
 

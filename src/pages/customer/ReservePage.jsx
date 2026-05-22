@@ -1,12 +1,28 @@
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { FiCheckCircle } from 'react-icons/fi'
 import { reservationsService } from '../../services/reservations'
 import { settingsService } from '../../services/api'
+import { useAuth } from '../../context/AuthContext'
 import toast from 'react-hot-toast'
+
+function useIsMobile() {
+  const [m, setM] = useState(window.innerWidth <= 768)
+  useEffect(() => {
+    const fn = () => setM(window.innerWidth <= 768)
+    window.addEventListener('resize', fn)
+    return () => window.removeEventListener('resize', fn)
+  }, [])
+  return m
+}
 
 const TABLE_PREFS = ['Any', 'Indoor', 'Outdoor', 'Window', 'Private']
 
+
 export default function ReservePage() {
+  const isMobile = useIsMobile()
+  const { profile } = useAuth()
+  const navigate = useNavigate()
   const [cafeOpen, setCafeOpen] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [success, setSuccess] = useState(null)
@@ -77,8 +93,8 @@ export default function ReservePage() {
             <br /><br />
             We'll confirm your reservation soon. Please arrive on time!
           </p>
-          <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}>
-            <button className="btn-gold" onClick={() => setSuccess(null)}>Make Another</button>
+          <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+            <button className="btn-outline" onClick={() => setSuccess(null)}>Make Another</button>
             <a href="/"><button className="btn-outline">Go Home</button></a>
           </div>
         </div>
@@ -88,7 +104,7 @@ export default function ReservePage() {
 
   return (
     <div className="page-enter" style={{ minHeight: '80vh' }}>
-      <section style={{ background: 'linear-gradient(160deg, var(--ink), var(--umber))', padding: '5rem 1.5rem 3rem', textAlign: 'center' }}>
+      <section style={{ background: 'linear-gradient(160deg, var(--ink), var(--umber))', padding: isMobile ? '4rem 1rem 2.5rem' : '5rem 1.5rem 3rem', textAlign: 'center' }}>
         <p style={{ fontSize: '.65rem', letterSpacing: '.3em', color: 'var(--bronze)', textTransform: 'uppercase', marginBottom: '.75rem' }}>Reservations</p>
         <h1 style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: 'clamp(2.5rem, 6vw, 4rem)', fontWeight: 300, color: 'var(--warm-white)' }}>
           Book a Table
@@ -104,7 +120,7 @@ export default function ReservePage() {
       <div style={{ maxWidth: 600, margin: '0 auto', padding: '3rem 1.5rem' }}>
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '1rem' }}>
             <div style={{ gridColumn: '1 / -1' }}>
               <label style={{ display: 'block', fontSize: '.68rem', letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '.4rem' }}>Full Name *</label>
               <input name="guest_name" value={form.guest_name} onChange={handleChange} className="input-warm" placeholder="Your full name" required />

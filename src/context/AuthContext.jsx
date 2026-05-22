@@ -5,10 +5,9 @@ const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
   const [user,    setUser]    = useState(null)
-  const [profile, setProfile] = useState(null)  // { role: 'admin'|'staff'|'customer', ... }
+  const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
 
-  // Fetch extended profile (role + metadata) from profiles table
   const fetchProfile = useCallback(async (authUser) => {
     if (!authUser) { setProfile(null); return }
     const { data, error } = await supabase
@@ -21,14 +20,12 @@ export function AuthProvider({ children }) {
   }, [])
 
   useEffect(() => {
-    // Initial session check
     supabase.auth.getSession().then(({ data: { session } }) => {
       const u = session?.user ?? null
       setUser(u)
       fetchProfile(u).finally(() => setLoading(false))
     })
 
-    // Listen for auth state changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       const u = session?.user ?? null
       setUser(u)
@@ -37,14 +34,12 @@ export function AuthProvider({ children }) {
     return () => subscription.unsubscribe()
   }, [fetchProfile])
 
-  // ── Sign in with email & password ──
   const signIn = async (email, password) => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) throw error
     return data
   }
 
-  // ── Sign up (customer self-registration) ──
   const signUp = async (email, password, fullName) => {
     const { data, error } = await supabase.auth.signUp({
       email, password,
@@ -54,16 +49,15 @@ export function AuthProvider({ children }) {
     return data
   }
 
-  // ── Sign out ──
   const signOut = async () => {
     await supabase.auth.signOut()
     setUser(null)
     setProfile(null)
   }
 
-  const isAdmin   = profile?.role === 'admin'
-  const isStaff   = profile?.role === 'staff' || profile?.role === 'admin'
-  const isCustomer= profile?.role === 'customer'
+  const isAdmin    = profile?.role === 'admin'
+  const isStaff    = profile?.role === 'staff' || profile?.role === 'admin'
+  const isCustomer = profile?.role === 'customer'
 
   return (
     <AuthContext.Provider value={{

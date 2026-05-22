@@ -98,6 +98,7 @@ npm install
 4. Click **Create**
 
 Then go to **Storage → Policies** and add:
+
 - Anyone can **SELECT** (read) from `product-images`
 - Admin can **INSERT/UPDATE/DELETE** in `product-images`
 
@@ -148,38 +149,41 @@ npm run dev
 
 Open [http://localhost:5173](http://localhost:5173)
 
-| URL                  | Description              |
-|----------------------|--------------------------|
-| `/`                  | Customer homepage        |
-| `/menu`              | Full menu                |
-| `/order`             | Cart & checkout          |
-| `/track`             | Order tracking           |
-| `/reserve`           | Table reservation        |
-| `/review`            | Submit review            |
-| `/admin/login`       | Admin/staff login        |
-| `/admin/dashboard`   | Admin dashboard          |
-| `/staff/dashboard`   | Staff dashboard          |
+| URL                | Description       |
+| ------------------ | ----------------- |
+| `/`                | Customer homepage |
+| `/menu`            | Full menu         |
+| `/order`           | Cart & checkout   |
+| `/track`           | Order tracking    |
+| `/reserve`         | Table reservation |
+| `/review`          | Submit review     |
+| `/admin/login`     | Admin/staff login |
+| `/admin/dashboard` | Admin dashboard   |
+| `/staff/dashboard` | Staff dashboard   |
 
 ---
 
 ## 🧑‍💼 User Roles
 
-| Role       | Access                                                           |
-|------------|------------------------------------------------------------------|
-| `customer` | Menu, ordering, tracking, reservations, reviews                  |
-| `staff`    | Staff dashboard, order management, sales reports                 |
-| `admin`    | Full access — all above + products, staff, reviews, settings     |
+| Role       | Access                                                       |
+| ---------- | ------------------------------------------------------------ |
+| `customer` | Menu, ordering, tracking, reservations, reviews              |
+| `staff`    | Staff dashboard, order management, sales reports             |
+| `admin`    | Full access — all above + products, staff, reviews, settings |
 
 ### Creating Staff Accounts
 
 **Option A — via Admin Panel** (recommended):
+
 1. Log in as admin → **Staff** → **Add Staff**
 2. Fill in details including email & password
 3. A Supabase Auth account + staff record are created automatically
 
 **Option B — via SQL**:
+
 1. Manually create a user in Supabase Auth
 2. Run:
+
 ```sql
 UPDATE public.profiles SET role = 'staff' WHERE email = 'staff@email.com';
 INSERT INTO public.staff (id, name, email) SELECT id, 'Staff Name', email FROM public.profiles WHERE email = 'staff@email.com';
@@ -230,16 +234,16 @@ Real-time order updates are already configured. When an order status changes in 
 
 ## 📦 Key Dependencies
 
-| Package                | Purpose                          |
-|------------------------|----------------------------------|
-| `react` + `react-dom`  | UI framework                     |
-| `vite`                 | Build tool & dev server          |
-| `react-router-dom`     | Client-side routing              |
-| `@supabase/supabase-js`| Database, auth, storage, realtime|
-| `tailwindcss`          | Utility-first CSS                |
-| `react-hot-toast`      | Toast notifications              |
-| `react-icons`          | Icon library (Feather Icons)     |
-| `recharts`             | Charts on admin dashboard        |
+| Package                 | Purpose                           |
+| ----------------------- | --------------------------------- |
+| `react` + `react-dom`   | UI framework                      |
+| `vite`                  | Build tool & dev server           |
+| `react-router-dom`      | Client-side routing               |
+| `@supabase/supabase-js` | Database, auth, storage, realtime |
+| `tailwindcss`           | Utility-first CSS                 |
+| `react-hot-toast`       | Toast notifications               |
+| `react-icons`           | Icon library (Feather Icons)      |
+| `recharts`              | Charts on admin dashboard         |
 
 ---
 
@@ -247,17 +251,18 @@ Real-time order updates are already configured. When an order status changes in 
 
 The UI uses a warm coffee-house palette defined in CSS variables:
 
-| Token            | Color      | Use                          |
-|------------------|------------|------------------------------|
-| `--ink`          | `#0d0905`  | Darkest backgrounds          |
-| `--gold`         | `#c9a84c`  | Primary accent, CTAs         |
-| `--bronze`       | `#a0692a`  | Secondary accent             |
-| `--parchment`    | `#f7f0e3`  | Page background              |
-| `--warm-white`   | `#fffef9`  | Card backgrounds             |
-| `--text-body`    | `#2e1e0f`  | Main text                    |
-| `--text-muted`   | `#7a6248`  | Secondary text               |
+| Token          | Color     | Use                  |
+| -------------- | --------- | -------------------- |
+| `--ink`        | `#0d0905` | Darkest backgrounds  |
+| `--gold`       | `#c9a84c` | Primary accent, CTAs |
+| `--bronze`     | `#a0692a` | Secondary accent     |
+| `--parchment`  | `#f7f0e3` | Page background      |
+| `--warm-white` | `#fffef9` | Card backgrounds     |
+| `--text-body`  | `#2e1e0f` | Main text            |
+| `--text-muted` | `#7a6248` | Secondary text       |
 
 Typography:
+
 - **Headings**: `Cormorant Garamond` (elegant serif)
 - **Body**: `Jost` (clean geometric sans-serif)
 
@@ -266,22 +271,29 @@ Typography:
 ## 🔧 Customization
 
 ### Change Cafe Name / Location
+
 Edit `index.html` (title), `CustomerLayout.jsx` (nav logo), and `HomePage.jsx` (hero text).
 
 ### Change Delivery Fee
+
 In `src/pages/customer/OrderPage.jsx`, update:
+
 ```js
-const DELIVERY_FEE = 50  // ← change this
+const DELIVERY_FEE = 50; // ← change this
 ```
 
 ### Add Product Categories
+
 In `src/pages/customer/MenuPage.jsx` and `src/pages/admin/AdminProductsPage.jsx`, update:
+
 ```js
-const CATEGORIES = ['Coffee', 'Iced Coffee', 'Pastry', 'Snacks', 'Others']
+const CATEGORIES = ["Coffee", "Iced Coffee", "Pastry", "Snacks", "Others"];
 ```
 
 ### Change Operating Hours
+
 In `src/pages/customer/ReservePage.jsx`:
+
 ```js
 <input ... min="06:00" max="21:00" .../>
 ```
@@ -300,18 +312,16 @@ In `src/pages/customer/ReservePage.jsx`:
 
 ## 🐛 Troubleshooting
 
-| Problem | Solution |
-|---|---|
-| `Missing Supabase env vars` | Ensure `.env` has correct keys and restart `npm run dev` |
-| Auth not working | Check Supabase Auth → URL Configuration — add `http://localhost:5173` to allowed origins |
-| Images not loading | Ensure `product-images` storage bucket exists and is public |
-| RLS blocking queries | Check that the user's `profiles.role` matches the policy condition |
-| Orders realtime not working | Enable realtime in Supabase → Database → Replication |
+| Problem                     | Solution                                                                                 |
+| --------------------------- | ---------------------------------------------------------------------------------------- |
+| `Missing Supabase env vars` | Ensure `.env` has correct keys and restart `npm run dev`                                 |
+| Auth not working            | Check Supabase Auth → URL Configuration — add `http://localhost:5173` to allowed origins |
+| Images not loading          | Ensure `product-images` storage bucket exists and is public                              |
+| RLS blocking queries        | Check that the user's `profiles.role` matches the policy condition                       |
+| Orders realtime not working | Enable realtime in Supabase → Database → Replication                                     |
 
 ---
 
 ## 📞 Support
 
 Built for JR's Cafe, Calape, Bohol. For issues, open a GitHub issue or contact the developer.
-#   j r s - c a f e - r e a c t  
- 

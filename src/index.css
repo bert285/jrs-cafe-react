@@ -182,3 +182,40 @@ body::after {
   animation: spin .7s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* ══════════════════════════════════════════════════════════
+   RESPONSIVE UTILITIES
+   ══════════════════════════════════════════════════════════ */
+
+/* Desktop nav visible, burger hidden by default */
+.nav-desktop { display: flex !important; }
+.nav-burger  { display: none !important; }
+.nav-tagline { display: block !important; }
+
+/* Account sidebar layout */
+.account-grid { display: grid; grid-template-columns: 220px 1fr; gap: 1.5rem; align-items: start; }
+.account-sidebar { display: block !important; }
+
+/* Reserve grid 2-col by default */
+.reserve-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+/* Mobile bottom tab bar (hidden on desktop) */
+.mobile-tab-bar { display: none !important; }
+
+@media (max-width: 768px) {
+  /* Navbar */
+  .nav-desktop { display: none !important; }
+  .nav-burger  { display: flex !important; }
+  .nav-tagline { display: none !important; }
+
+  /* Account panel: stack sidebar below content → use bottom tab bar instead */
+  .account-grid { grid-template-columns: 1fr !important; }
+  .account-sidebar { display: none !important; }
+  .mobile-tab-bar { display: flex !important; }
+
+  /* Reserve form: single column */
+  .reserve-grid { grid-template-columns: 1fr !important; }
+
+  /* Global padding tightening */
+  .page-section-pad { padding-left: 1rem !important; padding-right: 1rem !important; }
+}

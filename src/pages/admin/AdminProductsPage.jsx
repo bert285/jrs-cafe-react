@@ -3,7 +3,7 @@ import { FiPlus, FiEdit2, FiTrash2, FiX, FiUpload } from 'react-icons/fi'
 import { productsService } from '../../services/products'
 import toast from 'react-hot-toast'
 
-const CATEGORIES = ['Coffee', 'Iced Coffee', 'Pastry', 'Snacks', 'Others']
+const CATEGORIES = ['Hot Coffees', 'Iced Coffees', 'Specialty Coffees', 'Pastries']
 const EMPTY_FORM = { name: '', description: '', price: '', category: 'Coffee', stock: '', featured: false, image_url: '' }
 
 export default function AdminProductsPage() {
@@ -103,7 +103,7 @@ export default function AdminProductsPage() {
   const handleDelete = async (id, name) => {
     if (!confirm(`Delete "${name}"? This cannot be undone.`)) return
     try {
-      await productsService.delete(id)
+      await productsService.remove(id)
       setProducts(prev => prev.filter(p => p.id !== id))
       toast.success('Product deleted.')
     } catch {
